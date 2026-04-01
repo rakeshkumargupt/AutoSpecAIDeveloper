@@ -14,7 +14,7 @@
                               ┌───────▼────────┐
                               │                │
                               │  IBM MQ        │
-                              │  10.121.3.78   │
+                              │  <your-mq-host>   │
                               │  Port: 62005   │
                               │  (Queue+Topic) │
                               │                │
@@ -61,7 +61,7 @@
 ### IBM MQ
 - **Queue Manager:** `EKYCINDSIT.QM`
 - **Channel:** `EKYCINDSIT.SVRCONN`
-- **Host:** `10.121.3.78`
+- **Host:** `<your-mq-host>`
 - **Port:** `62005`
 - **Job Queue:** `EKYCINDSIT.IN`
 - **Roles:**
@@ -107,7 +107,7 @@
 |------------|-------|---------------|--------------------------|
 | frontend   | 3000  | arap-network  | Exposed to host          |
 | backend    | 8000  | arap-network  | Exposed to host          |
-| ibm-mq     | 62005 | arap-network  | External: 10.121.3.78    |
+| ibm-mq     | 62005 | arap-network  | External: <your-mq-host>    |
 | worker     | —     | arap-network  | No exposed port          |
 
 ## Technology Justification

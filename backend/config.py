@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     Application settings with Pydantic v2 validation.
     
     All settings can be overridden via environment variables.
-    For example, IBM_MQ_HOST=10.121.3.78 will override the default.
+    For example, IBM_MQ_HOST=your-mq-host will override the default.
     """
 
     # Server Configuration

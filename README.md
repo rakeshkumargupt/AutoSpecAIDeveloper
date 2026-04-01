@@ -1,122 +1,195 @@
-# ARAP - AI Repo Automation Platform
+# ARAP — AI Repo Automation Platform
 
-A web-based system that automates repository code changes through AI-powered planning and deterministic execution. Users submit a task description and repository URL, the system generates an execution plan, gets approval, applies changes, runs tests, and creates a Pull Request—all with live terminal visibility.
+> A spec-driven, AI-powered platform that automates repository code changes end-to-end: from task description to merged Pull Request — with live terminal visibility and human-in-the-loop approval.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/)
+[![Next.js 14](https://img.shields.io/badge/Next.js-14-black.svg)](https://nextjs.org/)
+
+---
+
+## What It Does
+
+1. **Submit** a task (repository URL + description)
+2. **AI plans** the changes — file-by-file operations with reasoning
+3. **You approve** the plan before any code is touched
+4. **Automated execution** clones the repo, applies changes, runs tests
+5. **PR created** automatically on your Git provider
+6. **Monitor everything** via a live streaming terminal in your browser
+
+---
 
 ## Architecture
 
 ```
-Frontend (Next.js) ←→ Backend API (FastAPI) ←→ IBM MQ ←→ Worker (Python) ←→ Docker Sandbox
-                                                                    ↓
-                                                            Azure DevOps (Git + API)
+Browser (Next.js)
+      │
+      ▼
+Backend API (FastAPI)  ─────→  IBM MQ  ─────→  Worker (Python)
+      │                                               │
+      ◄──────── SSE / REST ─────────────────────────-┘
+                                                      │
+                                            Docker Sandbox (tests)
+                                                      │
+                                               Git Remote (PR)
 ```
+
+---
 
 ## Tech Stack
 
-- **Frontend**: Next.js 14+, TypeScript, Tailwind CSS, xterm.js
-- **Backend**: FastAPI, Python 3.11+, Pydantic v2
-- **Message Queue**: IBM MQ (external at 10.121.3.78:62005)
-- **Execution**: Docker containers for isolated job execution
-- **AI**: Azure OpenAI (GPT-4o/4.1)
-- **VCS**: Azure DevOps Git repositories
+| Layer | Technology |
+|---|---|
+| **Frontend** | Next.js 14, TypeScript, Tailwind CSS, xterm.js |
+| **Backend** | FastAPI, Python 3.11+, Pydantic v2 |
+| **Message Queue** | IBM MQ (Docker or external) |
+| **AI / LLM** | Any OpenAI-compatible API (OpenRouter, NVIDIA NIM, Groq, Gemini, etc.) |
+| **Execution** | Docker containers (isolated sandboxes per job) |
+| **VCS** | Any Git remote — GitHub, GitLab, Azure DevOps, Bitbucket |
 
-## Prerequisites
-
-- Docker and Docker Compose
-- Node.js 20+ (for local frontend development)
-- Python 3.11+ (for local backend development)
-- Access to IBM MQ at 10.121.3.78:62005
-- Azure OpenAI API credentials
-- Azure DevOps account with PAT token
+---
 
 ## Quick Start
 
-### 1. Clone the Repository
+### Prerequisites
+
+- [Docker](https://docs.docker.com/get-docker/) and Docker Compose v2
+- An OpenAI-compatible API key (see [AI provider options](#ai-provider))
+- (Optional) Node.js 20+ and Python 3.11+ for local development without Docker
+
+### 1. Clone
 
 ```bash
-git clone <repository-url>
-cd ai-repo-automation-platform
+git clone https://github.com/rakeshkumargupt/AutoSpecAIDeveloper.git
+cd AutoSpecAIDeveloper
 ```
 
-### 2. Configure Environment Variables
-
-Create a `.env` file in the root directory:
+### 2. Configure
 
 ```bash
-# Azure OpenAI Configuration
-AZURE_OPENAI_ENDPOINT=https://your-endpoint.openai.azure.com/
-AZURE_OPENAI_API_KEY=your-api-key-here
-AZURE_OPENAI_DEPLOYMENT=gpt-4o
+cp .env.example .env
 ```
 
-### 3. Start All Services
+Open `.env` and set at minimum:
+
+```dotenv
+# Pick any OpenAI-compatible provider
+OPENAI_API_KEY=your-key-here
+OPENAI_MODEL=minimax/minimax-m2.5:free          # example: free model on OpenRouter
+OPENAI_API_BASE=https://openrouter.ai/api/v1
+```
+
+### 3. Start
 
 ```bash
 docker compose up --build
 ```
 
-This will start:
-- **Frontend**: http://localhost:3000
-- **Backend API**: http://localhost:8000
-- **Worker**: Background job processor
+Services started:
 
-### 4. Verify Services
+| Service | URL |
+|---|---|
+| **Frontend** | http://localhost:3000 |
+| **Backend API** | http://localhost:8000 |
+| **API Docs** | http://localhost:8000/docs |
+| **IBM MQ Console** | https://localhost:9443/ibmmq/console |
+| **Worker** | *(background — no HTTP port)* |
 
-Check the backend health:
-```bash
-curl http://localhost:8000/api/health
-```
+### 4. Use It
 
-Open the frontend:
-```bash
-open http://localhost:3000
-```
+Open http://localhost:3000, enter a Git repository URL and task description, then follow the live execution.
+
+---
+
+## AI Provider
+
+ARAP works with **any OpenAI-compatible API**. Configure via `.env`:
+
+| Provider | `OPENAI_API_BASE` | Notes |
+|---|---|---|
+| [OpenRouter](https://openrouter.ai) | `https://openrouter.ai/api/v1` | Many free models available |
+| [NVIDIA NIM](https://nim.api.nvidia.com) | `https://nim.api.nvidia.com/v1` | High-quality open models |
+| [Groq](https://console.groq.com) | `https://api.groq.com/openai/v1` | Very fast inference |
+| [Google Gemini](https://aistudio.google.com) | `https://generativelanguage.googleapis.com/v1beta/openai/` | Gemma/Gemini models |
+| [OpenAI](https://platform.openai.com) | `https://api.openai.com/v1` | GPT-4o, o3, etc. |
+
+See `.env.example` for ready-to-use provider configuration blocks.
+
+---
 
 ## Project Structure
 
 ```
 .
-├── backend/                 # FastAPI backend
-│   ├── api/                # API route handlers
-│   ├── models/             # Pydantic data models
-│   ├── services/           # Business logic services
-│   ├── workers/            # Background job workers
-│   ├── utils/              # Utility functions
-│   ├── main.py             # FastAPI application entry
-│   ├── config.py           # Configuration management
-│   ├── pyproject.toml      # Python dependencies
-│   └── Dockerfile          # Backend container image
+├── backend/                 # FastAPI backend + async worker
+│   ├── api/                 #   REST route handlers
+│   ├── models/              #   Pydantic data models
+│   ├── services/            #   Business logic (job store, MQ client)
+│   ├── workers/             #   Background job pipeline
+│   │   ├── worker.py        #     Job orchestrator
+│   │   ├── ai_planner.py    #     LLM plan generation
+│   │   ├── ai_agent.py      #     Agentic tool-calling loop
+│   │   ├── code_modifier.py #     File CREATE/MODIFY/DELETE
+│   │   ├── git_ops.py       #     Clone, branch, commit, push
+│   │   ├── pr_creator.py    #     Pull Request creation
+│   │   ├── repo_analyzer.py #     Repository structure analysis
+│   │   ├── sandbox.py       #     Docker sandbox execution
+│   │   └── test_runner.py   #     Test execution
+│   ├── config.py            #   Settings (Pydantic v2 BaseSettings)
+│   ├── main.py              #   FastAPI app entry point
+│   ├── pyproject.toml       #   Python dependencies
+│   └── Dockerfile
 │
-├── frontend/               # Next.js frontend
-│   ├── app/                # Next.js App Router
-│   │   ├── page.tsx        # Landing page
-│   │   ├── layout.tsx      # Root layout
-│   │   └── globals.css     # Global styles
-│   ├── components/         # React components (to be added)
-│   ├── lib/                # Utilities (to be added)
-│   ├── package.json        # Node dependencies
-│   ├── tsconfig.json       # TypeScript config
-│   ├── tailwind.config.ts  # Tailwind CSS config
-│   └── Dockerfile          # Frontend container image
+├── frontend/                # Next.js 14 frontend
+│   ├── app/
+│   │   ├── page.tsx         #   Landing / job submission page
+│   │   └── dashboard/       #   Live job monitoring dashboard
+│   ├── components/          #   Reusable React components
+│   ├── hooks/               #   Custom hooks (SSE, job status)
+│   ├── lib/                 #   API client, type definitions
+│   └── Dockerfile
 │
-├── docker-compose.yml      # Multi-service orchestration
-└── README.md               # This file
+├── ibmmq/config/            # IBM MQ queue definitions (MQSC)
+├── specs/                   # Detailed spec documents (00–19)
+├── docker-compose.yml       # Full stack orchestration
+├── .env.example             # Environment variable template ← start here
+└── README.md
 ```
+
+---
+
+## Job Pipeline
+
+The worker executes a 10-step pipeline per job:
+
+```
+1.  Clone repository
+2.  Create feature branch
+3.  Analyse repository structure
+4.  Generate AI execution plan  ◄── LLM
+5.  Wait for human approval     ◄── YOU
+6.  Apply code changes
+7.  Run tests (Docker sandbox)
+8.  Commit & push
+9.  Create Pull Request
+10. Cleanup
+```
+
+Every step streams logs to the frontend terminal in real time via SSE.
+
+---
 
 ## Development
 
-### Backend Development
-
-Run the backend locally without Docker:
+### Backend only
 
 ```bash
 cd backend
-pip install -e .
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
+pip install -e ".[dev]"
+uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-### Frontend Development
-
-Run the frontend locally without Docker:
+### Frontend only
 
 ```bash
 cd frontend
@@ -124,123 +197,90 @@ npm install
 npm run dev
 ```
 
-### View Logs
+### View logs
 
 ```bash
-# All services
-docker compose logs -f
-
-# Specific service
-docker compose logs -f backend
-docker compose logs -f frontend
-docker compose logs -f worker
+docker compose logs -f          # all services
+docker compose logs -f worker   # worker only
+docker compose logs -f backend  # backend only
 ```
 
-### Stop Services
+### Stop
 
 ```bash
 docker compose down
 ```
 
-### Rebuild After Changes
+---
 
-```bash
-docker compose up --build
-```
+## Configuration Reference
 
-## IBM MQ Configuration
+All settings are controlled via environment variables (see `.env.example`).
 
-The system connects to an external IBM MQ instance:
+| Variable | Default | Description |
+|---|---|---|
+| `OPENAI_API_KEY` | *(required)* | API key for your LLM provider |
+| `OPENAI_MODEL` | `minimax/minimax-m2.5:free` | Model name |
+| `OPENAI_API_BASE` | `https://openrouter.ai/api/v1` | Provider base URL |
+| `OPENAI_REASONING_ENABLED` | `false` | Enable extended thinking (OpenRouter) |
+| `IBM_MQ_HOST` | `ibmmq` | IBM MQ hostname |
+| `IBM_MQ_PORT` | `1414` | IBM MQ port |
+| `IBM_MQ_QUEUE_MANAGER` | `QM1` | Queue manager name |
+| `IBM_MQ_CHANNEL` | `DEV.APP.SVRCONN` | MQ channel |
+| `IBM_MQ_JOB_QUEUE` | `DEV.QUEUE.1` | Job queue name |
+| `AGENT_MAX_ITERATIONS` | `200` | Max LLM tool-calling iterations |
+| `JOB_TIMEOUT_MINUTES` | `300` | Max job duration |
+| `MAX_CONCURRENT_JOBS` | `100` | Concurrency limit |
+| `CORS_ORIGINS` | `http://localhost:3000` | Allowed frontend origins |
+| `LOG_LEVEL` | `INFO` | Logging level |
 
-- **Host**: 10.121.3.78
-- **Port**: 62005
-- **Queue Manager**: EKYCINDSIT.QM
-- **Channel**: EKYCINDSIT.SVRCONN
-- **Job Queue**: EKYCINDSIT.IN
-- **Log Topic Pattern**: ARAP/LOGS/<job_id>
-- **State Topic Pattern**: ARAP/STATE/<job_id>
-
-Ensure network connectivity to the IBM MQ server before starting services.
-
-## API Documentation
-
-Once the backend is running, access the interactive API documentation:
-
-- **Swagger UI**: http://localhost:8000/docs
-- **ReDoc**: http://localhost:8000/redoc
-
-## Key Features
-
-1. **Job Submission**: Web form for repository URL, task description, and configuration
-2. **AI Planning**: Automated execution plan generation with file-level operations
-3. **Approval Gate**: Human-in-the-loop approval before code changes
-4. **Live Monitoring**: Real-time terminal streaming with xterm.js
-5. **Code Modification**: Deterministic file operations (CREATE/MODIFY/DELETE)
-6. **Test Execution**: Support for NEW/EXISTING/SKIP test modes
-7. **Git Operations**: Automated branching, committing, and pushing
-8. **PR Creation**: Automatic Azure DevOps Pull Request creation
-9. **Job Control**: Stop running jobs at any time
-
-## Workflow
-
-1. User submits job via landing page
-2. Backend validates and enqueues job to IBM MQ
-3. Worker picks up job and starts 10-step pipeline:
-   - Clone repository
-   - Setup feature branch
-   - Analyze repository structure
-   - Generate AI execution plan
-   - Wait for user approval
-   - Apply code changes
-   - Run tests
-   - Commit and push
-   - Create Pull Request
-   - Complete and cleanup
-4. User monitors progress via live terminal
-5. User accesses PR link on completion
+---
 
 ## Troubleshooting
 
-### Backend won't start
-- Check IBM MQ connectivity: `telnet 10.121.3.78 62005`
-- Verify Azure OpenAI credentials in `.env`
-- Check Docker daemon is running
+**Backend won't start**
+- Ensure IBM MQ container is healthy: `docker compose ps`
+- Check logs: `docker compose logs backend`
 
-### Frontend can't connect to backend
-- Ensure backend is running on port 8000
-- Check CORS configuration in `backend/main.py`
-- Verify `NEXT_PUBLIC_API_URL` in frontend environment
-
-### Worker not processing jobs
-- Check IBM MQ queue depth
-- Verify Docker socket is mounted: `/var/run/docker.sock`
+**Worker not processing jobs**
+- Verify Docker socket is mounted: `docker inspect arap-worker`
 - Check worker logs: `docker compose logs worker`
 
-### Container cleanup issues
-- Manually remove containers: `docker ps -a | grep arap-job`
-- Clean up workspaces: `rm -rf workspaces/*`
+**Frontend can't connect to backend**
+- Confirm backend is on port 8000: `docker compose ps`
+- Check `NEXT_PUBLIC_API_URL` in `frontend/.env.example`
 
-## Security Notes
+**Container cleanup**
+```bash
+docker ps -a | grep arap-job   # list leftover job containers
+docker compose down -v         # full teardown including volumes
+```
 
-- PAT tokens are encrypted at rest
-- Credentials are never logged
-- Job execution is isolated in Docker containers
+---
+
+## Security
+
+- PAT tokens are redacted from all logs
+- Each job runs in an isolated Docker container
 - Input validation on all API endpoints
-- File path sanitization to prevent directory traversal
+- File-path sanitisation to prevent directory traversal
+- See [`specs/15-security.md`](specs/15-security.md) for the full security model
+
+---
 
 ## Contributing
 
-This is an MVP implementation. Future enhancements:
-- Multi-repository support
-- GitHub/GitLab integration
-- Team collaboration features
-- Advanced analytics and reporting
+Contributions are welcome! Please open an issue or pull request.
+
+Potential enhancements:
+- GitHub / GitLab / Bitbucket native OAuth
+- Multi-repository / monorepo support
+- Team collaboration and audit logs
 - Webhook-triggered jobs
+- Advanced analytics dashboard
+
+---
 
 ## License
 
-[Add license information]
-
-## Support
-
-For issues and questions, please contact the development team.
+[MIT](LICENSE) © 2026 Rakesh Gupta

@@ -12,9 +12,9 @@
 |------------------------------|----------|--------------------------------|------------------------------------|
 | `IBM_MQ_QUEUE_MANAGER`      | Yes      | `EKYCINDSIT.QM`               | MQ Queue Manager name              |
 | `IBM_MQ_CHANNEL`            | Yes      | `EKYCINDSIT.SVRCONN`          | MQ Server Connection channel       |
-| `IBM_MQ_CONN_NAME`          | Yes      | `10.121.3.78(62005)`           | MQ connection string (host:port)   |
-| `IBM_MQ_HOST`               | Yes      | `10.121.3.78`                  | MQ broker host                     |
-| `IBM_MQ_PORT`               | Yes      | `62005`                        | MQ broker port                     |
+| `IBM_MQ_CONN_NAME`          | Yes      | `<your-mq-host>(<your-mq-port>)`           | MQ connection string (host:port)   |
+| `IBM_MQ_HOST`               | Yes      | `<your-mq-host>`                  | MQ broker host                     |
+| `IBM_MQ_PORT`               | Yes      | `<your-mq-port>`                        | MQ broker port                     |
 | `IBM_MQ_QUEUE_NAME`         | Yes      | `EKYCINDSIT.IN`               | Job dispatch queue name            |
 | `AZURE_OPENAI_ENDPOINT`     | Yes      | —                              | Azure OpenAI endpoint URL          |
 | `AZURE_OPENAI_KEY`          | Yes      | —                              | Azure OpenAI API key               |
@@ -49,9 +49,9 @@ Uses same variables as Backend (shares the Python environment).
 # --- IBM MQ ---
 IBM_MQ_QUEUE_MANAGER=EKYCINDSIT.QM
 IBM_MQ_CHANNEL=EKYCINDSIT.SVRCONN
-IBM_MQ_CONN_NAME=10.121.3.78(62005)
-IBM_MQ_HOST=10.121.3.78
-IBM_MQ_PORT=62005
+IBM_MQ_CONN_NAME=<your-mq-host>(<your-mq-port>)
+IBM_MQ_HOST=<your-mq-host>
+IBM_MQ_PORT=<your-mq-port>
 IBM_MQ_QUEUE_NAME=EKYCINDSIT.IN
 
 # --- Azure OpenAI ---
@@ -84,9 +84,9 @@ class Settings(BaseSettings):
     # IBM MQ
     ibm_mq_queue_manager: str = "EKYCINDSIT.QM"
     ibm_mq_channel: str = "EKYCINDSIT.SVRCONN"
-    ibm_mq_conn_name: str = "10.121.3.78(62005)"
-    ibm_mq_host: str = "10.121.3.78"
-    ibm_mq_port: int = 62005
+    ibm_mq_conn_name: str = "<your-mq-host>(<your-mq-port>)"
+    ibm_mq_host: str = "<your-mq-host>"
+    ibm_mq_port: int = <your-mq-port>
     ibm_mq_queue_name: str = "EKYCINDSIT.IN"
 
     # Azure OpenAI
@@ -120,9 +120,9 @@ services:
     environment:
       - IBM_MQ_QUEUE_MANAGER=EKYCINDSIT.QM
       - IBM_MQ_CHANNEL=EKYCINDSIT.SVRCONN
-      - IBM_MQ_CONN_NAME=10.121.3.78(62005)
-      - IBM_MQ_HOST=10.121.3.78
-      - IBM_MQ_PORT=62005
+      - IBM_MQ_CONN_NAME=<your-mq-host>(<your-mq-port>)
+      - IBM_MQ_HOST=<your-mq-host>
+      - IBM_MQ_PORT=<your-mq-port>
       - IBM_MQ_QUEUE_NAME=EKYCINDSIT.IN
     env_file:
       - .env
@@ -131,9 +131,9 @@ services:
     environment:
       - IBM_MQ_QUEUE_MANAGER=EKYCINDSIT.QM
       - IBM_MQ_CHANNEL=EKYCINDSIT.SVRCONN
-      - IBM_MQ_CONN_NAME=10.121.3.78(62005)
-      - IBM_MQ_HOST=10.121.3.78
-      - IBM_MQ_PORT=62005
+      - IBM_MQ_CONN_NAME=<your-mq-host>(<your-mq-port>)
+      - IBM_MQ_HOST=<your-mq-host>
+      - IBM_MQ_PORT=<your-mq-port>
       - IBM_MQ_QUEUE_NAME=EKYCINDSIT.IN
     env_file:
       - .env

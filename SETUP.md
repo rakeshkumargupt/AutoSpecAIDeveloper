@@ -64,12 +64,12 @@ ai-repo-automation-platform/
 - ✓ Frontend service on port 3000
 - ✓ Worker service for background jobs
 - ✓ Docker socket mounted for container execution
-- ✓ IBM MQ connection configured (10.121.3.78:62005)
+- ✓ IBM MQ connection configured (<your-mq-host>:<your-mq-port>)
 - ✓ Environment variables for Azure OpenAI
 - ✓ Hot-reload enabled for development
 
 ### Configuration
-- ✓ IBM MQ: EKYCINDSIT.QM at 10.121.3.78:62005
+- ✓ IBM MQ: QM1 at <your-mq-host>:<your-mq-port>
 - ✓ Environment templates (.env.example)
 - ✓ Git ignore files for Python and Node.js
 - ✓ Development helper script (dev.sh)
@@ -86,7 +86,7 @@ ai-repo-automation-platform/
 
 2. **Verify IBM MQ connectivity**:
    ```bash
-   telnet 10.121.3.78 62005
+   telnet <your-mq-host> <your-mq-port>
    ```
 
 ### Start Development
@@ -141,7 +141,7 @@ rm -rf workspaces/*
 
 ### Backend won't start
 - Check `.env` file exists with Azure OpenAI credentials
-- Verify IBM MQ is accessible: `telnet 10.121.3.78 62005`
+- Verify IBM MQ is accessible: `telnet <your-mq-host> <your-mq-port>`
 - Check Docker daemon is running
 
 ### Frontend build errors

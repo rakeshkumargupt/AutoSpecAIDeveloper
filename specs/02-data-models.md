@@ -223,7 +223,7 @@ export interface LogEntry {
 |--------------------|-----------------------------|
 | Queue Manager      | `EKYCINDSIT.QM`             |
 | Channel            | `EKYCINDSIT.SVRCONN`        |
-| Host               | `10.121.3.78`               |
+| Host               | `<your-mq-host>`               |
 | Port               | `62005`                     |
 | Job Queue          | `EKYCINDSIT.IN`             |
 

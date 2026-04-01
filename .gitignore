@@ -1,19 +1,56 @@
-# Environment
+# Environment - never commit secrets
 .env
 .env.local
+.env.*.local
 
-# Workspaces
+# Workspaces (runtime job data — can be large)
 workspaces/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Node.js
+node_modules/
+.next/
+/out/
+/build
+*.tsbuildinfo
 
 # IDE
 .vscode/
 .idea/
 *.swp
 *.swo
+*~
 
 # OS
 .DS_Store
 Thumbs.db
+*.pem
 
 # Logs
 *.log
+
+# Kiro AI IDE internal files
+.kiro/
+
+# Job store (runtime data)
+jobstore/
+

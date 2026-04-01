@@ -1,7 +1,7 @@
 # 18 — DevOps & Deployment Spec
 
 > Docker Compose for local dev. Production deployment guidance.
-> IBM MQ is an **external** service at `10.121.3.78:62005` — not managed by Docker Compose.
+> IBM MQ is an **external** service at `<your-mq-host>:<your-mq-port>` — not managed by Docker Compose.
 
 ---
 
@@ -38,9 +38,9 @@ services:
     environment:
       - IBM_MQ_QUEUE_MANAGER=EKYCINDSIT.QM
       - IBM_MQ_CHANNEL=EKYCINDSIT.SVRCONN
-      - IBM_MQ_CONN_NAME=10.121.3.78(62005)
-      - IBM_MQ_HOST=10.121.3.78
-      - IBM_MQ_PORT=62005
+      - IBM_MQ_CONN_NAME=<your-mq-host>(<your-mq-port>)
+      - IBM_MQ_HOST=<your-mq-host>
+      - IBM_MQ_PORT=<your-mq-port>
       - IBM_MQ_QUEUE_NAME=EKYCINDSIT.IN
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock  # Docker-in-Docker
@@ -59,9 +59,9 @@ services:
     environment:
       - IBM_MQ_QUEUE_MANAGER=EKYCINDSIT.QM
       - IBM_MQ_CHANNEL=EKYCINDSIT.SVRCONN
-      - IBM_MQ_CONN_NAME=10.121.3.78(62005)
-      - IBM_MQ_HOST=10.121.3.78
-      - IBM_MQ_PORT=62005
+      - IBM_MQ_CONN_NAME=<your-mq-host>(<your-mq-port>)
+      - IBM_MQ_HOST=<your-mq-host>
+      - IBM_MQ_PORT=<your-mq-port>
       - IBM_MQ_QUEUE_NAME=EKYCINDSIT.IN
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
@@ -77,7 +77,7 @@ networks:
     driver: bridge
 ```
 
-> **Note:** IBM MQ (`EKYCINDSIT.QM` at `10.121.3.78:62005`) is an external service.
+> **Note:** IBM MQ (`EKYCINDSIT.QM` at `<your-mq-host>:<your-mq-port>`) is an external service.
 > Backend and Worker connect to it over the network — no MQ container is managed here.
 
 ---
@@ -187,7 +187,7 @@ docker compose down -v
 ## Startup Order
 
 ```
-1. IBM MQ (external — must be reachable at 10.121.3.78:62005)
+1. IBM MQ (external — must be reachable at <your-mq-host>:<your-mq-port>)
 2. Backend (connects to IBM MQ on startup)
 3. Worker (connects to IBM MQ, starts consuming EKYCINDSIT.IN)
 4. Frontend (depends_on: backend)
@@ -215,7 +215,7 @@ docker compose down -v
 - [ ] `docker compose up` starts all 3 services (frontend, backend, worker)
 - [ ] Frontend accessible at http://localhost:3000
 - [ ] Backend accessible at http://localhost:8000
-- [ ] IBM MQ reachable at 10.121.3.78:62005 before backend/worker start
+- [ ] IBM MQ reachable at <your-mq-host>:<your-mq-port> before backend/worker start
 - [ ] Worker can access Docker socket for sandbox creation
 - [ ] Sandbox image builds successfully
 - [ ] `docker compose down -v` cleans up everything
