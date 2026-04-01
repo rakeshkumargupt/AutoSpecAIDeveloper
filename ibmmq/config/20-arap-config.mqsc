@@ -1,0 +1,29 @@
+* ARAP Topic and Authority Configuration
+* Grants the 'app' user publish and subscribe authority on the ARAP topic tree.
+*
+* The IBM MQ Docker image auto-runs *.mqsc files placed under /etc/mqm/
+* at queue-manager start time (after AUTOCONFIG completes).
+
+* ----------------------------------------------------------------
+* 1. Define a topic object for the ARAP root topic tree
+*    WILDCARDS(PASS) allows sub-topic strings like ARAP/STATE/<jobId>
+* ----------------------------------------------------------------
+DEFINE TOPIC('ARAP') TOPICSTR('ARAP') REPLACE
+
+* ----------------------------------------------------------------
+* 2. Grant the 'app' user full publish + subscribe authority
+*    on the ARAP topic object (covers all sub-topics via wildcard).
+*    OBJTYPE(TOPIC) targets the topic authority record.
+* ----------------------------------------------------------------
+SET AUTHREC PROFILE('ARAP') OBJTYPE(TOPIC) PRINCIPAL('app') AUTHADD(PUB,SUB,ALLMQI)
+
+* ----------------------------------------------------------------
+* 3. Also ensure 'app' can create subscriptions (needed for SSE/polling)
+* ----------------------------------------------------------------
+SET AUTHREC PROFILE('ARAP/#') OBJTYPE(TOPIC) PRINCIPAL('app') AUTHADD(PUB,SUB,ALLMQI)
+
+* ----------------------------------------------------------------
+* 4. Refresh security so changes take effect immediately
+* ----------------------------------------------------------------
+REFRESH SECURITY TYPE(AUTHSERV)
+

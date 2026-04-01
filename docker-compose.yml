@@ -1,0 +1,121 @@
+
+volumes:
+  qmdata1:
+  jobstore:
+
+services:
+  ibmmq:
+    image: ibmcom/mq:latest
+    container_name: arap-ibmmq
+    environment:
+      - LICENSE=accept
+      - MQ_QMGR_NAME=QM1
+      - MQ_APP_PASSWORD=passw0rd
+    volumes:
+      - qmdata1:/mnt/mqm
+      - ./ibmmq/config/20-arap-config.mqsc:/etc/mqm/20-arap-config.mqsc:ro
+    ports:
+      - "1414:1414"   # MQ listener
+      - "9443:9443"   # MQ Web Console
+    healthcheck:
+      test: ["CMD", "dspmq", "-m", "QM1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - arap-network
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      no_cache: true
+    pull_policy: build
+    container_name: arap-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - IBM_MQ_HOST=ibmmq
+      - IBM_MQ_PORT=1414
+      - IBM_MQ_QUEUE_MANAGER=QM1
+      - IBM_MQ_CHANNEL=DEV.APP.SVRCONN
+      - IBM_MQ_JOB_QUEUE=DEV.QUEUE.1
+      - IBM_MQ_USER=app
+      - IBM_MQ_PASSWORD=passw0rd
+      - CORS_ORIGINS=http://localhost:3000
+      - LOG_LEVEL=INFO
+      - JOB_STORE_DIR=/app/jobstore
+    volumes:
+      - ./backend:/app/backend
+      - /var/run/docker.sock:/var/run/docker.sock
+      - jobstore:/app/jobstore
+    env_file:
+      - .env
+    depends_on:
+      ibmmq:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - arap-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      no_cache: true
+    pull_policy: build
+    container_name: arap-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - arap-network
+
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      no_cache: true
+    pull_policy: build
+    container_name: arap-worker
+    command: python -m backend.workers.worker
+    environment:
+      - IBM_MQ_HOST=ibmmq
+      - IBM_MQ_PORT=1414
+      - IBM_MQ_QUEUE_MANAGER=QM1
+      - IBM_MQ_CHANNEL=DEV.APP.SVRCONN
+      - IBM_MQ_JOB_QUEUE=DEV.QUEUE.1
+      - IBM_MQ_USER=app
+      - IBM_MQ_PASSWORD=passw0rd
+      - BACKEND_INTERNAL_URL=http://backend:8000
+      - LOG_LEVEL=INFO
+      - JOB_STORE_DIR=/app/jobstore
+    volumes:
+      - ./backend:/app/backend
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./workspaces:/tmp/arap
+      - jobstore:/app/jobstore
+    env_file:
+      - .env
+    depends_on:
+      ibmmq:
+        condition: service_healthy
+      backend:
+        condition: service_started
+    restart: unless-stopped
+    networks:
+      - arap-network
+
+networks:
+  arap-network:
+    driver: bridge
